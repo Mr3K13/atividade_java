@@ -9,7 +9,7 @@ import javax.swing.JOptionPane;
 // Classe derivada Mensalista
 public class Mensalista extends Funcionario {
 
-  private Double salarioMensal;
+  private Double salarioMensal = 2000.0;
 
   public Double getSalario() {
 
