@@ -8,112 +8,44 @@ import javax.swing.*;
 
 public class Main {
 
-        // Classe main
-        public static void main(String[] args) {
+    public static void main(String[] args) {
+        menu(new Funcionario(), new Horista(), new Mensalista());
+    }
 
-        // Criando instâncias
-        Funcionario funcionario = new Funcionario();
-        Horista horista = new Horista();
-        Mensalista mensalista = new Mensalista();
-
-        // Chamando o método para o menu
-        menu(funcionario, horista, mensalista);
+    public static void menu(Funcionario funcionario, Horista horista, Mensalista mensalista) {
+        while (true) {
+            String escolha = JOptionPane.showInputDialog("1 - Horista\n2 - Mensalista");
+            if (escolha == null) return;
+            escolha = escolha.trim();
+            if (!escolha.matches("[12]")) continue;
+            boolean porHora = escolha.equals("1");
+            funcionario = porHora ? horista : mensalista;
+            String nome = JOptionPane.showInputDialog("Digite seu nome:");
+            if (nome == null) return;
+            String idade = JOptionPane.showInputDialog("Digite sua idade:");
+            if (idade == null) return;
+            try {
+                int anos = Integer.parseInt(idade.trim());
+                if (anos < 0 || nome.trim().isEmpty()) throw new NumberFormatException();
+                if (porHora) {
+                    String entrada = JOptionPane.showInputDialog("Horas trabalhadas (R$ 6,82/h):");
+                    if (entrada == null) return;
+                    double horas = Double.parseDouble(entrada.replace(',', '.'));
+                    if (horas < 0 || !Double.isFinite(horas * 6.82)) throw new NumberFormatException();
+                    horista.setSalario(horas);
+                }
+                funcionario.setNome(nome.trim());
+                funcionario.setIdade(anos);
+            } catch (NumberFormatException erro) {
+                JOptionPane.showMessageDialog(null, "Confira nome, idade e horas.");
+                continue;
+            }
+            double salario = porHora ? horista.getSalario() : mensalista.getSalario();
+            JOptionPane.showMessageDialog(null, String.format("Nome: %s%nIdade: %d%nSalário: R$ %.2f",
+                    funcionario.getNome(), funcionario.getIdade(), salario));
+            if (porHora) horista.realizarTarefa();
+            else mensalista.realizarTarefa();
+            return;
         }
-
-        public static void menu(Funcionario funcionario, Horista horista, Mensalista mensalista) {
-
-        int tipoFuncionario = Integer.parseInt(JOptionPane.showInputDialog(
-         null,
-         "   *******     Menu     ******* " +
-         "\n\n1 - Horista " +
-         "\n2 - Mensalista" +
-         "\n\nEscolha uma opção: ",
-         "Menu do Funcionário",
-         3));
-
-        switch (tipoFuncionario) {
-                        
-        // Menu do Horista
-        case 1:
-                        
-        funcionario.setNome(JOptionPane.showInputDialog(
-         null,
-         "Digite seu Nome: ",
-         "Menu do Horista",
-         2));
-
-        funcionario.setIdade(Integer.parseInt(JOptionPane.showInputDialog(
-         null,
-         "Digite sua idade: ",
-         "Menu do Horista",
-         2)));
-
-        horista.setSalario(Double.parseDouble(JOptionPane.showInputDialog(
-         null,
-         "Digite o valor total de horas: " +
-         "\nA hora está: R$6,82",
-         "Menu do Horista",
-         2)));
-
-        JOptionPane.showMessageDialog(
-         null,
-         "Nome: " + funcionario.getNome()
-         + "\nIdade: " + funcionario.getIdade()
-         + "\nSalario: " + horista.getSalario(),
-         "Menu do Horista",
-          1);
-
-        horista.realizarTarefa();
-
-        break;
-
-         // Menu do Mensalista
-        case 2:
-                        
-        funcionario.setNome(JOptionPane.showInputDialog(
-         null,
-         "Digite seu Nome: ",
-         "Menu do Mensalista",
-         2));
-
-        funcionario.setIdade(Integer.parseInt(JOptionPane.showInputDialog(
-         null,
-         "Digite sua Idade: ",
-         "Menu do Mensalista",
-         2)));
-
-        JOptionPane.showMessageDialog(
-         null,
-         "O seu salario é pré-fixado em: " +
-         mensalista.getSalario(),
-         "Menu do Mensalista",
-         2);
-
-        JOptionPane.showMessageDialog(
-         null,
-         "Nome: " + funcionario.getNome()
-         + "\nIdade: " + funcionario.getIdade()
-         + "\nSalario: " + mensalista.getSalario(),
-         "Menu do Mensalista",
-         1);
-
-        mensalista.realizarTarefa();
-
-         break;
-
-        default:
-
-        JOptionPane.showMessageDialog(null,
-         "Opição invalida",
-         "Sistema de Gerenciamento de Tarefas",
-         0);
-
-        menu(funcionario, horista, mensalista);
-
-   break;
-
-  }
-  
- }
-
+    }
 }
